@@ -1,33 +1,52 @@
-var _CONFIG =
-{ "SA_VERSION":   "2.02"
-, "CLIENT_PATH":    "http://localhost:54333/client/c01_client-first-app"
-, "SERVER_API_URL": "http://localhost:54383/api2"
-, "SECURE_PATH":    "http://localhost:54333"
-, "SECURE_API_URL": "http://localhost:54383/api"
-, "REMOTE_HOST":    "https://iodd.com"
-//"REMOTE_HOST":    "https://92.112.184.206"
-, "SERVER_LOCATION":"Local"
+var _FVARS = {
+    "PROJECT_NO":           "55",
+    "PROJECT_NAME":         "SAS",
+    "PROJECT_VERSION":      "1.02" ,
+    "CLIENT_PORT":          "55101",
+    "CLIENT_HOST":          "http://localhost:55101",
+    "SERVER_PORT":          "55151",
+    "SERVER_API_URL":       "http://localhost:55151/api",
 
-//"LOGIN_PAGE":     "{SECURE_PATH}/index.html"                                   //#.(51015.02.3)
-, "LOGIN_PAGE":     "{SECURE_PATH}/client/c01_client-first-app/index.html"       // .(51015.02.3 RAM Needs full path for Live Server)
-, "LOGIN_SUCCESS":  "{CLIENT_PATH}/member-profile.html"
-, "LOGIN_FAILURE":  "{CLIENT_PATH}/index.html"
-   }
-   if (typeof(window ) != 'undefined') { window.fvaRs  = _CONFIG; var aGlobal = "window"  }
-   if (typeof(process) != 'undefined') { process.fvaRs = _CONFIG; var aGlobal = "process" }
+    "LOCAL_HOST":           "http://localhost:55101",
+    "LOCAL_API_URL":        "http://localhost:55151/api",
+//  "REMOTE_HOST":          "https://92.112.184.206:55101",
+//  "REMOTE_API_URL":       "https://92.112.184.206:55151/api",
+    "REMOTE_HOST":          "https://secureaccess247.com",
+    "REMOTE_API_URL":       "https://secureaccess247.com/api",
+    "SERVER_LOCATION":      "Local",
 
-// Process multiple times to handle nested replacements
-for (let i = 0; i < 3; i++) { Object.entries(_CONFIG).forEach( replaceKey ); }
+    "SECURE_HOST":          "http://localhost:55151",
+    "SECURE_API_URL":       "http://localhost:55151/api",
+    "SECURE_PATH":          "http://localhost:55151/api",
+//  "SECURE_HOST":          "https://secureaccess247.com",
+//  "SECURE_API_URL":       "https://secureaccess247.com/api",
+//  "SECURE_PATH":          "https://secureaccess247.com",
 
-function replaceKey([aKey, aValue]) {
-    if (typeof aValue === 'string') {
-        Object.keys(_CONFIG).forEach(key => {
-            _CONFIG[aKey] = _CONFIG[aKey].replace( new RegExp(`\\{${key}\\}`, 'g' ), _CONFIG[key]);
-        if (_CONFIG.SERVER_LOCATION.match( /remote/i )) {
-            _CONFIG[aKey] = _CONFIG[aKey].replace( /http:\/\/localhost/, _CONFIG.REMOTE_HOST )
-        if (_CONFIG.REMOTE_HOST.match( /\.[0-9]+/ ) == null) {
-            _CONFIG[aKey] = _CONFIG[aKey].replace( /:[0-9]{5}/, '' ) } } // Remove port too if not an IP
-            } );
-    }   }
+    "SECURE_API_SECRET": process.env.SECURE_API_SECRET || null,
+    "IODD_APP_KEY": process.env.IODD_APP_KEY || null,
+    "ALLOWED_APPS": ["IODD"],
 
-  console.log( `${aGlobal}.fvaRs:`, JSON.stringify( _CONFIG, "", 2 ) );
+    "CORS_ORIGINS": [
+      "http://localhost:55101",
+      "http://127.0.0.1:55101",
+      "http://localhost:55151",
+      "http://127.0.0.1:55151",
+//    "https://secureaccess247.com",
+       ]
+     }
+  if (typeof(window)  != 'undefined') {  window.FVARS  = _FVARS; var aGlobal = "window"  }
+  if (typeof(process) != 'undefined') {  
+      process.FVARS = _FVARS; 
+      var aGlobal = "process";
+      
+      // Log security configuration status
+      if (!_FVARS.SECURE_API_SECRET) {
+          console.warn('⚠️  SECURE_API_SECRET not set in environment');
+      }
+      if (!_FVARS.IODD_APP_KEY) {
+          console.warn('⚠️  IODD_APP_KEY not set in environment');
+      }
+  }
+
+      console.log( `${aGlobal}.FVARS:`, fmtFVARS( JSON.stringify( _FVARS, "", 2 ).split("\n") ).join("\n") )
+      function fmtFVARS( mFVars ) { return mFVars.map( a => a.replace( /: "/g, `:${''.padEnd( 20 - (a.indexOf(":")) )} "` ) ) }
